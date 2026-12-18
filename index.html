@@ -123,7 +123,7 @@
 
 <div id="expView" class="hidden">
   <div class="summary">
-    <div class="card"><div class="label" id="expWeekLabel">Tổng chi tuần</div><div class="val warn" id="expWeekVal">0 đ</div></div>
+    <div class="card"><div class="label" id="expWeekLabel">Tuần T2 - CN</div><div class="val warn" id="expWeekVal">0 đ</div></div>
     <div class="card"><div class="label" id="expMonthLabel">Tổng chi tháng</div><div class="val" id="expMonthVal">0 đ</div></div>
   </div>
   <div class="exp-bar">
@@ -132,7 +132,7 @@
   </div>
   <div class="sec-title">Mục chi tiêu có sẵn (tích để tính)</div>
   <div class="list" id="presetList" style="margin-bottom:14px"></div>
-  <div class="sec-title">Tổng tiền theo tuần</div>
+  <div class="sec-title">Tổng tiền theo tuần (T2 - CN)</div>
   <div class="week-list" id="weekList"></div>
 </div>
 
@@ -468,7 +468,7 @@ function renderExpenses(){
   const weekSum=st.expenses.filter(x=>x.date>=wk.start&&x.date<=wk.end).reduce((s,x)=>s+(Number(x.amount)||0),0);
   const monthSum=st.expenses.filter(x=>x.date.startsWith(ym)).reduce((s,x)=>s+(Number(x.amount)||0),0);
 
-  document.getElementById('expWeekLabel').textContent=`Tuần ${fmtDM(wk.start)} - ${fmtDM(wk.end)}`;
+  document.getElementById('expWeekLabel').textContent=`T2 ${fmtDM(wk.start)} - CN ${fmtDM(wk.end)}`;
   document.getElementById('expWeekVal').textContent=`${weekSum.toLocaleString('vi-VN')} đ`;
   document.getElementById('expMonthLabel').textContent=`Tổng chi tháng ${st.m}/${st.y}`;
   document.getElementById('expMonthVal').textContent=`${monthSum.toLocaleString('vi-VN')} đ`;
@@ -503,10 +503,11 @@ function renderExpenses(){
     `;
   }).join('');
 
-  const monthExps=st.expenses.filter(x=>x.date.startsWith(ym)).sort((a,b)=>b.date.localeCompare(a.date));
+  const allExps=[...st.expenses].sort((a,b)=>b.date.localeCompare(a.date));
   const weekMap=new Map();
-  monthExps.forEach(x=>{
+  allExps.forEach(x=>{
     const r=getWeekRange(x.date);
+    if(!r.start.startsWith(ym)&&!r.end.startsWith(ym))return;
     const key=r.start;
     if(!weekMap.has(key))weekMap.set(key,{start:r.start,end:r.end,total:0,items:[]});
     const g=weekMap.get(key);
@@ -522,7 +523,7 @@ function renderExpenses(){
     weekEl.innerHTML=weeks.map(w=>`
       <div class="week-card">
         <div class="week-head">
-          <span>Tuần ${fmtDM(w.start)} - ${fmtDM(w.end)}</span>
+          <span>T2 ${fmtDM(w.start)} - CN ${fmtDM(w.end)}</span>
           <span class="week-total">${w.total.toLocaleString('vi-VN')} đ</span>
         </div>
         ${w.items.map(it=>`
