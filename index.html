@@ -5,15 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Bảng Chấm Công Offline</title>
 <style>
-  :root{--bg:#000;--card:#141416;--border:#2c2c2e;--text:#fff;--muted:#8e8e93;--accent:#ffd60a;--green:#30d158;--red:#ff453a}
+  :root{--bg:#000;--card:#141416;--border:#2c2c2e;--text:#fff;--muted:#8e8e93;--accent:#ffd60a;--green:#30d158;--red:#ff453a;--blue:#0a84ff}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif}
   body{margin:0;background:var(--bg);color:var(--text);padding-bottom:80px}
   .header{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:12px 16px}
   .header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
   .title{font-size:18px;font-weight:700}
   .save-badge{font-size:11px;padding:4px 8px;border-radius:99px;background:rgba(48,209,88,.15);color:var(--green);font-weight:600}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:10px}
+  .tab-btn{border:none;background:transparent;color:var(--muted);padding:8px 10px;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+  .tab-btn.active{background:#2c2c2e;color:var(--text)}
+  .tab-pill{font-size:11px;padding:2px 6px;border-radius:99px;background:rgba(255,214,10,.16);color:var(--accent)}
   .controls{display:flex;gap:8px;align-items:center}
-  select,input[type="number"]{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:14px;font-weight:600;outline:none}
+  select,input[type="number"],input[type="text"],input[type="date"]{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:14px;font-weight:600;outline:none}
   .rate-box{display:flex;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:0 8px;flex:1}
   .rate-box span{color:var(--muted);font-size:12px;white-space:nowrap}
   .rate-box input{border:none;background:transparent;width:100%;text-align:right;color:var(--accent)}
@@ -22,7 +26,9 @@
   .label{font-size:12px;color:var(--muted);margin-bottom:4px}
   .val{font-size:19px;font-weight:700}
   .val.money{color:var(--green)}
-  .actions{display:flex;gap:8px;padding:0 16px 12px;overflow-x:auto}
+  .val.warn{color:var(--accent)}
+  .actions{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:8px;padding:0 16px 12px}
+  .actions .btn{padding:10px 6px;font-size:12px;text-align:center;overflow:hidden;text-overflow:ellipsis}
   .btn{border:none;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
   .btn-accent{background:var(--accent);color:#000}
   .btn-dark{background:var(--card);color:var(--text);border:1px solid var(--border)}
@@ -39,16 +45,40 @@
   .hrs.empty{color:#48484a;font-size:14px;font-weight:400}
   .settle{font-size:13px;font-weight:700;color:var(--accent);margin-top:3px}
   .settle span{color:var(--green)}
+  .hidden{display:none!important}
+  .exp-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 16px 12px}
+  .exp-bar input[type="date"]{flex:1;min-width:0}
+  .sec-title{font-size:13px;font-weight:700;color:var(--muted);padding:4px 16px 8px;text-transform:uppercase;letter-spacing:.4px}
+  .exp-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border-bottom:1px solid var(--border);cursor:pointer}
+  .exp-item:last-child{border-bottom:none}
+  .exp-left{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+  .exp-check{width:24px;height:24px;border-radius:7px;border:2px solid #48484a;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;transition:.15s}
+  .exp-check.checked{background:var(--green);border-color:var(--green);color:#000}
+  .exp-info{min-width:0;flex:1}
+  .exp-name{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .exp-meta{font-size:12px;color:var(--muted);margin-top:2px}
+  .exp-expire{font-size:12px;font-weight:600;margin-top:4px;color:var(--green)}
+  .exp-expire.soon{color:var(--accent)}
+  .exp-expire.expired{color:var(--red)}
+  .exp-price{font-size:15px;font-weight:700;color:var(--accent);white-space:nowrap}
+  .week-list{display:flex;flex-direction:column;gap:10px;padding:0 16px}
+  .week-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .week-head{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:#1c1c1e;border-bottom:1px solid var(--border);font-weight:700;font-size:14px}
+  .week-total{color:var(--accent);font-size:15px}
+  .week-entry{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px}
+  .week-entry:last-child{border-bottom:none}
+  .del-x{background:#2c2c2e;color:var(--red);border:none;border-radius:6px;width:26px;height:26px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0}
+  .empty-box{padding:18px;text-align:center;color:var(--muted);font-size:13px}
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:flex-end;justify-content:center;z-index:100}
   .modal.open{display:flex}
   .sheet{background:#1c1c1e;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px;border-top:1px solid var(--border)}
   .m-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
   .m-title{font-size:17px;font-weight:700}
-  .close{background:#2c2c2e;border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-size:15px}
+  .close{background:#2c2c2e;border:none;color:#fff;width:30px;height:30px;border-radius:50%;font-size:15px;cursor:pointer}
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
   .p-btn{background:#2c2c2e;border:1px solid #3a3a3c;color:#fff;padding:12px 6px;border-radius:10px;font-size:14px;font-weight:600}
   .p-btn.active{background:var(--accent);color:#000;border-color:var(--accent)}
-  .c-input{width:100%;font-size:16px;padding:12px;background:#2c2c2e;margin-bottom:14px}
+  .c-input{width:100%;font-size:16px;padding:12px;background:#2c2c2e;margin-bottom:12px}
   .t-row{display:flex;justify-content:space-between;align-items:center;background:#2c2c2e;padding:12px;border-radius:10px;margin-bottom:14px}
   .switch{position:relative;width:46px;height:26px}
   .switch input{opacity:0;width:0;height:0}
@@ -56,7 +86,7 @@
   .slider:before{position:absolute;content:"";height:20px;width:20px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
   input:checked+.slider{background:var(--green)}
   input:checked+.slider:before{transform:translateX(20px)}
-  .save-btn{width:100%;padding:14px;background:var(--green);color:#000;font-size:16px;font-weight:700;border:none;border-radius:12px}
+  .save-btn{width:100%;padding:14px;background:var(--green);color:#000;font-size:16px;font-weight:700;border:none;border-radius:12px;cursor:pointer}
   .io-area{width:100%;background:#2c2c2e;color:#fff;border:1px solid #3a3a3c;border-radius:10px;padding:10px;font-size:12px;margin-bottom:12px;resize:vertical}
   .io-btns{display:flex;gap:8px;flex-wrap:wrap}
 </style>
@@ -67,23 +97,44 @@
     <div class="title">Bảng Chấm Công</div>
     <div class="save-badge" id="saveStatus">Đã lưu Offline</div>
   </div>
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="tabWorkBtn" onclick="switchTab('work')">🕒 Chấm công</button>
+    <button type="button" class="tab-btn" id="tabExpBtn" onclick="switchTab('exp')">💸 Chi tiêu <span class="tab-pill" id="tabExpBadge">0đ</span></button>
+  </div>
   <div class="controls">
     <select id="mSel"></select>
     <select id="ySel"></select>
     <div class="rate-box"><span>Lương/h:</span><input type="number" id="rInp" step="1000" value="40000"></div>
   </div>
 </div>
-<div class="summary">
-  <div class="card"><div class="label" id="totHLabel">Tổng giờ tháng</div><div class="val" id="totH">0 hrs</div></div>
-  <div class="card"><div class="label" id="totMLabel">Tổng lương</div><div class="val money" id="totM">0 đ</div></div>
+
+<div id="workView">
+  <div class="summary">
+    <div class="card"><div class="label" id="totHLabel">Tổng giờ tháng</div><div class="val" id="totH">0 hrs</div></div>
+    <div class="card"><div class="label" id="totMLabel">Tổng lương</div><div class="val money" id="totM">0 đ</div></div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-accent" onclick="autoFill()">⚡ Điền 10.5h cả tháng</button>
+    <button class="btn btn-dark" onclick="backup()">📤 Sao lưu</button>
+    <button class="btn btn-dark" onclick="restore()">📥 Khôi phục</button>
+  </div>
+  <div class="list" id="list"></div>
 </div>
-<div class="actions">
-  <button class="btn btn-accent" onclick="autoFill()">⚡ Điền 10.5h cả tháng</button>
-  <button class="btn btn-dark" onclick="backup()">📤 Sao lưu</button>
-  <button class="btn btn-dark" onclick="restore()">📥 Khôi phục</button>
-  <button class="btn btn-dark" style="color:var(--red)" onclick="clearM()">🗑 Xóa tháng</button>
+
+<div id="expView" class="hidden">
+  <div class="summary">
+    <div class="card"><div class="label" id="expWeekLabel">Tổng chi tuần</div><div class="val warn" id="expWeekVal">0 đ</div></div>
+    <div class="card"><div class="label" id="expMonthLabel">Tổng chi tháng</div><div class="val" id="expMonthVal">0 đ</div></div>
+  </div>
+  <div class="exp-bar">
+    <input type="date" id="expDate" onchange="renderExpenses()">
+    <button type="button" class="btn btn-accent" onclick="openAddExpModal()">＋ Thêm mục</button>
+  </div>
+  <div class="sec-title">Mục chi tiêu có sẵn (tích để tính)</div>
+  <div class="list" id="presetList" style="margin-bottom:14px"></div>
+  <div class="sec-title">Tổng tiền theo tuần</div>
+  <div class="week-list" id="weekList"></div>
 </div>
-<div class="list" id="list"></div>
 
 <div class="modal" id="modal" onclick="if(event.target.id==='modal')closeM()">
   <div class="sheet">
@@ -102,6 +153,16 @@
       <label class="switch"><input type="checkbox" id="sTog"><span class="slider"></span></label>
     </div>
     <button class="save-btn" onclick="saveDay()">Lưu thay đổi</button>
+  </div>
+</div>
+
+<div class="modal" id="expModal" onclick="if(event.target.id==='expModal')closeAddExpModal()">
+  <div class="sheet">
+    <div class="m-head"><div class="m-title">Thêm mục chi tiêu</div><button class="close" onclick="closeAddExpModal()">✕</button></div>
+    <input type="text" class="c-input" id="newExpName" placeholder="Tên mục (VD: Cà phê, Ăn trưa)">
+    <input type="number" class="c-input" id="newExpAmount" step="1000" placeholder="Số tiền (VD: 30000)">
+    <input type="number" class="c-input" id="newExpDays" step="1" min="1" value="1" placeholder="Số ngày sử dụng (VD: 3)">
+    <button class="save-btn" onclick="saveCustomExpense()">Lưu mục chi tiêu</button>
   </div>
 </div>
 
@@ -126,19 +187,73 @@
 
 <script>
 const KEY='cc_offline_file_v1',DOW=['CN','T2','T3','T4','T5','T6','T7'];
-let st={rate:40000,m:new Date().getMonth()+1,y:new Date().getFullYear(),rec:{}},edDay=null,selVal='';
+const DEFAULT_PRESETS=[
+  {id:'xang',name:'Xăng',amount:50000,days:4,icon:'⛽'},
+  {id:'thuoc',name:'Thuốc',amount:20000,days:3,icon:'💊'}
+];
+let st={
+  rate:40000,
+  m:new Date().getMonth()+1,
+  y:new Date().getFullYear(),
+  rec:{},
+  presets:JSON.parse(JSON.stringify(DEFAULT_PRESETS)),
+  expenses:[]
+},edDay=null,selVal='',activeTab='work';
+
 const mKey=(y,m)=>`${y}-${String(m).padStart(2,'0')}`;
 const dKey=(y,m,d)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const todayIso=()=>new Date().toLocaleDateString('en-CA');
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+function addDaysIso(isoDate,days){
+  const [y,m,d]=isoDate.split('-').map(Number);
+  const dt=new Date(Date.UTC(y,m-1,d));
+  dt.setUTCDate(dt.getUTCDate()+(Number(days)||0));
+  return dt.toISOString().slice(0,10);
+}
+function diffDaysIso(fromIso,toIso){
+  const [y1,m1,d1]=fromIso.split('-').map(Number);
+  const [y2,m2,d2]=toIso.split('-').map(Number);
+  return Math.round((Date.UTC(y2,m2-1,d2)-Date.UTC(y1,m1-1,d1))/86400000);
+}
+function fmtDMY(isoDate){
+  if(!isoDate||!/^\d{4}-\d{2}-\d{2}$/.test(isoDate))return '';
+  const [y,m,d]=isoDate.split('-');
+  return `${d}/${m}/${y}`;
+}
+function fmtDM(isoDate){
+  if(!isoDate||!/^\d{4}-\d{2}-\d{2}$/.test(isoDate))return '';
+  const [,m,d]=isoDate.split('-');
+  return `${d}/${m}`;
+}
+function getWeekRange(isoDate){
+  const [y,m,d]=isoDate.split('-').map(Number);
+  const dt=new Date(Date.UTC(y,m-1,d));
+  const dow=dt.getUTCDay();
+  const diffToMon=dow===0?-6:1-dow;
+  const mon=new Date(dt);
+  mon.setUTCDate(dt.getUTCDate()+diffToMon);
+  const sun=new Date(mon);
+  sun.setUTCDate(mon.getUTCDate()+6);
+  return {start:mon.toISOString().slice(0,10),end:sun.toISOString().slice(0,10)};
+}
+function ensureExpenseState(){
+  if(!Array.isArray(st.presets)||!st.presets.length)st.presets=JSON.parse(JSON.stringify(DEFAULT_PRESETS));
+  if(!Array.isArray(st.expenses))st.expenses=[];
+}
 
 function load(){
   try{
     const d=JSON.parse(localStorage.getItem(KEY));
-    if(d&&d.rec)st=d;
-    else{
+    if(d&&d.rec){
+      st=d;
+      ensureExpenseState();
+    }else{
       st.rec[mKey(st.y,st.m)]={16:{v:10.5,s:0},17:{v:'OFF',s:0},18:{v:10.5,s:0},19:{v:10.5,s:0},20:{v:10.5,s:0},21:{v:10.5,s:0},22:{v:10.5,s:1},23:{v:10.5,s:0},24:{v:8.5,s:0},25:{v:'OFF',s:0},26:{v:10.5,s:0},27:{v:10.5,s:1}};
+      ensureExpenseState();
       save();
     }
-  }catch(e){}
+  }catch(e){ensureExpenseState();}
 }
 function save(){
   try{
@@ -154,9 +269,21 @@ function init(){
   const cy=new Date().getFullYear();
   for(let i=cy-1;i<=cy+2;i++)ys.innerHTML+=`<option value="${i}" ${i===st.y?'selected':''}>${i}</option>`;
   ri.value=st.rate;
-  ms.onchange=()=>{st.m=+ms.value;save();render()};
-  ys.onchange=()=>{st.y=+ys.value;save();render()};
+  const ed=document.getElementById('expDate');
+  if(ed&&!ed.value)ed.value=todayIso();
+  ms.onchange=()=>{st.m=+ms.value;save();render();renderExpenses()};
+  ys.onchange=()=>{st.y=+ys.value;save();render();renderExpenses()};
   ri.oninput=()=>{st.rate=+ri.value||0;save();render()};
+}
+
+function switchTab(tab){
+  activeTab=tab==='exp'?'exp':'work';
+  document.getElementById('tabWorkBtn').classList.toggle('active',activeTab==='work');
+  document.getElementById('tabExpBtn').classList.toggle('active',activeTab==='exp');
+  document.getElementById('workView').classList.toggle('hidden',activeTab!=='work');
+  document.getElementById('expView').classList.toggle('hidden',activeTab!=='exp');
+  if(activeTab==='exp')renderExpenses();
+  else render();
 }
 
 function getAllChronologicalEntries(){
@@ -235,6 +362,185 @@ function render(){
     document.getElementById('totH').textContent=`${th} hrs`;
     document.getElementById('totM').textContent=`${Math.round(th*st.rate).toLocaleString('vi-VN')} đ`;
   }
+  updateExpTabBadge();
+}
+
+function updateExpTabBadge(){
+  ensureExpenseState();
+  const refDate=document.getElementById('expDate')?.value||todayIso();
+  const wk=getWeekRange(refDate);
+  const weekSum=st.expenses.filter(x=>x.date>=wk.start&&x.date<=wk.end).reduce((s,x)=>s+(Number(x.amount)||0),0);
+  const badge=document.getElementById('tabExpBadge');
+  if(badge)badge.textContent=weekSum>=1000?`${Math.round(weekSum/1000)}k`:`${weekSum}đ`;
+}
+
+function findLatestPresetExpense(presetId){
+  const list=st.expenses.filter(x=>x.presetId===presetId).sort((a,b)=>a.date.localeCompare(b.date));
+  return list.length?list[list.length-1]:null;
+}
+
+function togglePresetExpense(presetId){
+  ensureExpenseState();
+  const preset=st.presets.find(p=>p.id===presetId);
+  if(!preset)return;
+  const selDate=document.getElementById('expDate')?.value||todayIso();
+  const sameDayIdx=st.expenses.findIndex(x=>x.presetId===presetId&&x.date===selDate);
+  if(sameDayIdx>=0){
+    st.expenses.splice(sameDayIdx,1);
+    save();
+    renderExpenses();
+    return;
+  }
+  const latest=findLatestPresetExpense(presetId);
+  if(latest&&selDate>=latest.date&&selDate<latest.expireDate){
+    if(confirm(`Bỏ tích mục "${preset.name}" ngày ${fmtDMY(latest.date)}?`)){
+      st.expenses=st.expenses.filter(x=>x.id!==latest.id);
+      save();
+      renderExpenses();
+    }
+    return;
+  }
+  st.expenses.push({
+    id:uid(),
+    presetId:preset.id,
+    name:preset.name,
+    icon:preset.icon||'💸',
+    amount:Number(preset.amount)||0,
+    days:Math.max(1,Number(preset.days)||1),
+    date:selDate,
+    expireDate:addDaysIso(selDate,Math.max(1,Number(preset.days)||1))
+  });
+  save();
+  renderExpenses();
+}
+
+function deleteExpense(id){
+  ensureExpenseState();
+  st.expenses=st.expenses.filter(x=>x.id!==id);
+  save();
+  renderExpenses();
+}
+
+function openAddExpModal(){
+  document.getElementById('newExpName').value='';
+  document.getElementById('newExpAmount').value='';
+  document.getElementById('newExpDays').value='1';
+  document.getElementById('expModal').classList.add('open');
+}
+function closeAddExpModal(){
+  document.getElementById('expModal').classList.remove('open');
+}
+function saveCustomExpense(){
+  ensureExpenseState();
+  const name=document.getElementById('newExpName').value.trim();
+  const amount=Number(document.getElementById('newExpAmount').value);
+  const days=Math.max(1,Number(document.getElementById('newExpDays').value)||1);
+  const selDate=document.getElementById('expDate')?.value||todayIso();
+  if(!name||!Number.isFinite(amount)||amount<=0){
+    alert('Vui lòng nhập tên và số tiền hợp lệ.');
+    return;
+  }
+  st.expenses.push({
+    id:uid(),
+    presetId:null,
+    name,
+    icon:'🧾',
+    amount,
+    days,
+    date:selDate,
+    expireDate:addDaysIso(selDate,days)
+  });
+  save();
+  closeAddExpModal();
+  renderExpenses();
+}
+
+function esc(s){
+  return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderExpenses(){
+  ensureExpenseState();
+  const selDate=document.getElementById('expDate')?.value||todayIso();
+  const ym=mKey(st.y,st.m);
+  const wk=getWeekRange(selDate);
+
+  const weekSum=st.expenses.filter(x=>x.date>=wk.start&&x.date<=wk.end).reduce((s,x)=>s+(Number(x.amount)||0),0);
+  const monthSum=st.expenses.filter(x=>x.date.startsWith(ym)).reduce((s,x)=>s+(Number(x.amount)||0),0);
+
+  document.getElementById('expWeekLabel').textContent=`Tuần ${fmtDM(wk.start)} - ${fmtDM(wk.end)}`;
+  document.getElementById('expWeekVal').textContent=`${weekSum.toLocaleString('vi-VN')} đ`;
+  document.getElementById('expMonthLabel').textContent=`Tổng chi tháng ${st.m}/${st.y}`;
+  document.getElementById('expMonthVal').textContent=`${monthSum.toLocaleString('vi-VN')} đ`;
+
+  const presetEl=document.getElementById('presetList');
+  presetEl.innerHTML=st.presets.map(p=>{
+    const latest=findLatestPresetExpense(p.id);
+    const isActive=Boolean(latest&&selDate>=latest.date&&selDate<latest.expireDate);
+    let statusHtml='';
+    if(latest){
+      const left=diffDaysIso(selDate,latest.expireDate);
+      if(isActive){
+        statusHtml=`<div class="exp-expire ${left<=1?'soon':''}">Mua ${fmtDM(latest.date)} → Hết hạn: ${fmtDMY(latest.expireDate)} (Còn ${left} ngày)</div>`;
+      }else if(left===0){
+        statusHtml=`<div class="exp-expire expired">Hết hạn hôm nay (${fmtDMY(latest.expireDate)})</div>`;
+      }else{
+        statusHtml=`<div class="exp-expire expired">Đã hết hạn (${fmtDMY(latest.expireDate)})</div>`;
+      }
+    }
+    return `
+      <div class="exp-item" onclick="togglePresetExpense('${p.id}')">
+        <div class="exp-left">
+          <div class="exp-check ${isActive?'checked':''}">${isActive?'✓':''}</div>
+          <div class="exp-info">
+            <div class="exp-name">${p.icon||'💸'} ${esc(p.name)}</div>
+            <div class="exp-meta">Chu kỳ ${p.days} ngày</div>
+            ${statusHtml}
+          </div>
+        </div>
+        <div class="exp-price">${Number(p.amount).toLocaleString('vi-VN')} đ</div>
+      </div>
+    `;
+  }).join('');
+
+  const monthExps=st.expenses.filter(x=>x.date.startsWith(ym)).sort((a,b)=>b.date.localeCompare(a.date));
+  const weekMap=new Map();
+  monthExps.forEach(x=>{
+    const r=getWeekRange(x.date);
+    const key=r.start;
+    if(!weekMap.has(key))weekMap.set(key,{start:r.start,end:r.end,total:0,items:[]});
+    const g=weekMap.get(key);
+    g.total+=Number(x.amount)||0;
+    g.items.push(x);
+  });
+
+  const weeks=Array.from(weekMap.values()).sort((a,b)=>b.start.localeCompare(a.start));
+  const weekEl=document.getElementById('weekList');
+  if(!weeks.length){
+    weekEl.innerHTML=`<div class="card empty-box">Chưa có chi tiêu nào trong tháng ${st.m}/${st.y}.</div>`;
+  }else{
+    weekEl.innerHTML=weeks.map(w=>`
+      <div class="week-card">
+        <div class="week-head">
+          <span>Tuần ${fmtDM(w.start)} - ${fmtDM(w.end)}</span>
+          <span class="week-total">${w.total.toLocaleString('vi-VN')} đ</span>
+        </div>
+        ${w.items.map(it=>`
+          <div class="week-entry">
+            <div style="min-width:0;flex:1">
+              <div><b>${it.icon||'💸'} ${esc(it.name)}</b> <span style="color:var(--muted)">(${it.days} ngày)</span></div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:2px">Ngày: ${fmtDMY(it.date)} → Hết hạn: ${fmtDMY(it.expireDate)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+              <b style="color:var(--green)">${Number(it.amount).toLocaleString('vi-VN')} đ</b>
+              <button type="button" class="del-x" onclick="deleteExpense('${it.id}')">✕</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `).join('');
+  }
+  updateExpTabBadge();
 }
 
 function openM(d){
@@ -269,10 +575,6 @@ function autoFill(){
   const k=mKey(st.y,st.m),days=new Date(st.y,st.m,0).getDate();st.rec[k]={};
   for(let d=1;d<=days;d++)st.rec[k][d]={v:10.5,s:0};
   save();render();
-}
-function clearM(){
-  if(!confirm(`Xóa dữ liệu Tháng ${st.m}/${st.y}?`))return;
-  delete st.rec[mKey(st.y,st.m)];save();render();
 }
 
 function openIO(mode){
@@ -356,11 +658,14 @@ function applyRestoreText(){
       rate:Number(parsed.rate)||40000,
       m:Number(parsed.m)||(new Date().getMonth()+1),
       y:Number(parsed.y)||new Date().getFullYear(),
-      rec:parsed.rec
+      rec:parsed.rec,
+      presets:Array.isArray(parsed.presets)&&parsed.presets.length?parsed.presets:JSON.parse(JSON.stringify(DEFAULT_PRESETS)),
+      expenses:Array.isArray(parsed.expenses)?parsed.expenses:[]
     };
     init();
     save();
     render();
+    renderExpenses();
     closeIO();
     document.getElementById('saveStatus').textContent='Khôi phục thành công';
   }catch(err){
@@ -372,7 +677,7 @@ function backup(){openIO('backup');}
 function restore(){openIO('restore');}
 
 window.addEventListener('pagehide',save);
-load();init();render();
+load();init();render();renderExpenses();
 </script>
 </body>
 </html>
